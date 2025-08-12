@@ -1,0 +1,150 @@
+body {
+    font-family: Arial, sans-serif;
+    color: white;
+    padding: 10px;
+    margin: 0;
+    background-image: url("./imagenes/fondo.png");
+    background-size: cover;
+    background-position: center;
+
+    /* Centramos todo */
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Centro horizontal */
+    justify-content: flex-start; /* Desde arriba */
+    min-height: 100vh;
+    text-align: center;
+}
+h2 {
+    font-size: 1.2rem;
+    text-align: center;
+}
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+button, input[type="color"], select {
+    padding: 10px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    background: #444;
+    color: white;
+}
+select {
+    background: #333;
+}
+button:hover {
+    background: #666;
+}
+#editor {
+    background: white;
+    color: black;
+    padding: 10px;
+    min-height: 200px;
+    width: 90%;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    overflow-wrap: break-word;
+
+    margin: 10px auto;
+    text-align: left;
+}
+textarea {
+    width: 90%;
+    height: 200px;
+    margin-top: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    padding: 10px;
+    font-size: 0.9rem;
+}
+
+/* Mensaje flotante */
+#toast {
+    visibility: hidden;
+    min-width: 200px;
+    background-color: #4CAF50;
+    color: white;
+    text-align: center;
+    border-radius: 5px;
+    padding: 10px;
+    position: fixed;
+    z-index: 1;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    font-size: 1rem;
+    opacity: 0;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+#toast.show {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Títulos centrados */
+h2, h3 {
+    text-align: center;
+}
+
+/* Editor y área de texto centrados en la página */
+#editor, textarea {
+    display: block;
+    margin: 10px auto; /* Centra horizontalmente */
+    text-align: left;  /* El texto dentro se escribe a la izquierda */
+}
+
+/* Toolbar centrada */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+/* Placeholder para el editor */
+#editor:empty::before {
+    content: "Escribe tu texto aquí...";
+    color: gray;
+    pointer-events: none; /* Evita que interfiera al hacer clic */
+}
+
+#obCodi {
+    background-color: #FF6645;
+}
+
+#logo {
+    width: 300px;
+    position: fixed;
+    left: 50px;
+}
+
+/* Ajustes móviles */
+@media (max-width: 600px) {
+    h2 {
+        font-size: 1rem;
+    }
+    button, input[type="color"], select {
+        flex: 1 1 calc(50% - 10px);
+        font-size: 0.9rem;
+        padding: 8px;
+    }
+    #editor, textarea {
+        font-size: 0.9rem;
+    }
+
+    #logo {
+        width: 210px;
+        position: fixed;
+        left: 110px;
+        top: -10px;
+    }
+
+}
