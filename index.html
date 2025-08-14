@@ -1,107 +1,114 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>COD-ROK Email Guides</title>
-<link rel="stylesheet" href="./index.css">
-<link rel="icon" type="image/png" href="./imagenes/logo.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COD-ROK Email Guides</title>
+    <link rel="stylesheet" href="./index.css">
+    <link rel="icon" type="image/png" href="./imagenes/logo.png">
 </head>
+
 <body>
 
     <img src="./imagenes/logo.png" id="logo"></img>
 
-<br><br><br><br><br>
+    <br><br><br><br><br>
 
-<h2>Editor de Texto (formato estilo juego)</h2>
+    <h2>Editor de Texto (formato estilo juego)</h2>
 
-<div class="toolbar">
-    <button onclick="formatText('bold')"><b>Negrita</b></button>
-    <button onclick="formatText('italic')"><i>Cursiva</i></button>
-    <button onclick="formatText('underline')"><u>Subrayado</u></button>
+    <div class="toolbar">
+        <button onclick="formatText('bold')"><b>Negrita</b></button>
+        <!-- <button onclick="formatText('italic')"><i>Cursiva</i></button>
+        <button onclick="formatText('underline')"><u>Subrayado</u></button> -->
 
-    <input type="color" id="colorPicker" onchange="applyColor(this.value)">
+        <input type="color" id="colorPicker" onchange="applyColor(this.value)">
 
-    <select id="fontPicker" onchange="applyFont(this.value)">
-        <option value="">Fuente</option>
-        <option value="Arial">Arial</option>
-        <option value="Verdana">Verdana</option>
-        <option value="Courier New">Courier New</option>
-        <option value="Times New Roman">Times New Roman</option>
-        <option value="Georgia">Georgia</option>
-    </select>
+        <!-- <select id="fontPicker" onchange="applyFont(this.value)">
+            <option value="">Fuente</option>
+            <option value="Arial">Arial</option>
+            <option value="Verdana">Verdana</option>
+            <option value="Courier New">Courier New</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Georgia">Georgia</option>
+        </select> -->
 
-    <button onclick="formatText('insertUnorderedList')">• Lista</button>
-    <button onclick="formatText('insertOrderedList')">1. Lista</button>
+        <!-- <button onclick="formatText('insertUnorderedList')">• Lista</button>
+        <button onclick="formatText('insertOrderedList')">1. Lista</button> -->
 
-    <button id="obCodi" onclick="getCustomCode()">Obtener código</button>
-</div>
+        <button id="obCodi" onclick="getCustomCode()">Obtener código</button>
+    </div>
 
-<div id="editor" contenteditable="true"></div>
+    <div id="editor" contenteditable="true"></div>
 
-<h3>Código generado:</h3>
-<textarea id="output" readonly></textarea>
-<br>
-<button onclick="copyCode()">📋 Copiar código</button>
+    <h3>Código generado:</h3>
+    <textarea id="output" readonly></textarea>
+    <br>
+    <button onclick="copyCode()">📋 Copiar código</button>
 
-<br><br>
+    <br><br>
 
-<!-- Mensaje flotante -->
-<div id="toast">¡Código copiado!</div>
+    <!-- Mensaje flotante -->
+    <div id="toast">¡Código copiado!</div>
 
-<script>
-function formatText(command) {
-    document.execCommand(command, false, null);
-}
+    <script>
+        function formatText(command) {
+            document.execCommand(command, false, null);
+        }
 
-function applyColor(color) {
-    const selection = window.getSelection();
-    if (!selection.rangeCount) return;
-    const range = selection.getRangeAt(0);
-    if (range.collapsed) return;
+        // Cambiar color con formato del juego
+        function applyColor(color) {
+            // Aplica color en el editor usando HTML estándar
+            document.execCommand("foreColor", false, color);
+        }
 
-    document.execCommand("styleWithCSS", false, true);
-    document.execCommand("removeFormat", false, null);
-    document.execCommand("foreColor", false, color);
-}
+        function applyFont(font) {
+            if (font) {
+                document.execCommand("fontName", false, font);
+            }
+        }
 
-function applyFont(font) {
-    if (font) {
-        document.execCommand("fontName", false, font);
-    }
-}
+        function getCustomCode() {
+            let html = document.getElementById("editor").innerHTML;
 
-function getCustomCode() {
-    let html = document.getElementById("editor").innerHTML;
+            // Convertir <font color="..."> a formato <color=...>
+            html = html.replace(/<font color="(#[0-9A-Fa-f]{6})">(.*?)<\/font>/g, '<color=$1>$2</color>');
 
-    html = html.replace(/<span style="color: (#[0-9A-Fa-f]{6});?">/g, '<color=$1>');
-    html = html.replace(/<\/span>/g, '</color>');
+            // Eliminar etiquetas <font face="...">
+            html = html.replace(/<font face="[^"]*">(.*?)<\/font>/g, '$1');
 
-    html = html.replace(/<font face="([^"]+)">/g, '<font=$1>');
-    html = html.replace(/<\/font>/g, '</font>');
+            // Quitar spans con color inline y convertirlos
+            html = html.replace(/<span style="color:\s*(#[0-9A-Fa-f]{6});?">(.*?)<\/span>/g, '<color=$1>$2</color>');
 
-    html = html.replace(/<b>/g, '<b>').replace(/<\/b>/g, '</b>');
-    html = html.replace(/<i>/g, '<i>').replace(/<\/i>/g, '</i>');
-    html = html.replace(/<u>/g, '<u>').replace(/<\/u>/g, '</u>');
+            // Reemplazar saltos de línea y <div> por \n
+            html = html.replace(/<div>/g, '').replace(/<\/div>/g, '\n');
+            html = html.replace(/<br\s*\/?>/g, '\n');
 
-    html = html.replace(/<ul>/g, '<ul>').replace(/<\/ul>/g, '</ul>');
-    html = html.replace(/<ol>/g, '<ol>').replace(/<\/ol>/g, '</ol>');
-    html = html.replace(/<li>/g, '<li>').replace(/<\/li>/g, '</li>');
+            // Mantener solo etiquetas necesarias
+            html = html
+                .replace(/<b>/g, '<b>').replace(/<\/b>/g, '</b>')
+                .replace(/<i>/g, '<i>').replace(/<\/i>/g, '</i>')
+                .replace(/<u>/g, '<u>').replace(/<\/u>/g, '</u>')
+                .replace(/<ul>/g, '<ul>').replace(/<\/ul>/g, '</ul>')
+                .replace(/<ol>/g, '<ol>').replace(/<\/ol>/g, '</ol>')
+                .replace(/<li>/g, '<li>').replace(/<\/li>/g, '</li>');
 
-    document.getElementById("output").value = html;
-}
+            document.getElementById("output").value = html.trim();
+        }
 
-function copyCode() {
-    const output = document.getElementById("output");
-    output.select();
-    document.execCommand("copy");
 
-    // Mostrar el mensaje flotante
-    const toast = document.getElementById("toast");
-    toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 2000);
-}
-</script>
+        function copyCode() {
+            const output = document.getElementById("output");
+            output.select();
+            document.execCommand("copy");
+
+            const toast = document.getElementById("toast");
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 2000);
+        }
+
+    </script>
 
 </body>
+
 </html>
